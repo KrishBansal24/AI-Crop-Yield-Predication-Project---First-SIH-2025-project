@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1><i class="fas fa-tachometer-alt"></i> Welcome, {{ session.get('farmer_name', 'Farmer') }}!</h1>
+    <p>Manage your crop yield predictions and optimizations</p>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="action-card">
+        <div class="action-card-body">
+          <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+          <h4>Predict Yield</h4>
+          <p>Get AI-powered predictions for your crop yields based on weather and soil conditions</p>
+          <a href="{{ url_for('predict') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-right"></i> Start Prediction
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="action-card">
+        <div class="action-card-body">
+          <i class="fas fa-cogs fa-3x text-success mb-3"></i>
+          <h4>Optimize Inputs</h4>
+          <p>Find the optimal conditions to maximize your crop yield</p>
+          <a href="{{ url_for('optimize') }}" class="btn btn-success">
+            <i class="fas fa-arrow-right"></i> Optimize Now
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Predictions -->
+  {% if recent_predictions %}
+  <div class="dashboard-section">
+    <h3><i class="fas fa-history"></i> Recent Predictions</h3>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Crop</th>
+            <th>Sowing Day</th>
+            <th>Fertilizer Type</th>
+            <th>Fertilizer Quantity (kg/acre)</th>
+            <th>Irrigation Method</th>
+            <th>Water Quantity (Liters)</th>
+            <th>Soil Type</th>
+            <th>Production (tonnes)</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for prediction in recent_predictions[:5] %}
+          <tr>
+            <td>{{ prediction.created_at or 'N/A' }}</td>
+            <td>{{ prediction.crop_name or 'N/A' }}</td>
+            <td>{{ prediction.sowing_day or 'N/A' }}</td>
+            <td>{{ prediction.fertilizer_type or 'N/A' }}</td>
+            <td>{{ prediction.fertilizer_qty or 'N/A' }}</td>
+            <td>{{ prediction.irrigation_method or 'N/A' }}</td>
+            <td>{{ prediction.water_qty or 'N/A' }}</td>
+            <td>{{ prediction.soil_type or 'N/A' }}</td>
+            <td><strong>{{ "%.2f"|format(prediction.production_tonnes|default(0)|float) }}</strong></td>
+            <td>{{ prediction.score or 'N/A' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="text-center mt-3">
+        <a href="{{ url_for('prediction_history') }}" class="btn btn-outline-primary">
+          <i class="fas fa-list"></i> View All Predictions
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Optimizations -->
+  {% if recent_optimizations %}
+  <div class="dashboard-section">
+    <h3><i class="fas fa-chart-bar"></i> Recent Optimizations</h3>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Crop</th>
+            <th>Current Production (tonnes)</th>
+            <th>Optimized Production (tonnes)</th>
+            <th>Improvement (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for optimization in recent_optimizations[:5] %}
+          <tr>
+            <td>{{ optimization.created_at or 'N/A' }}</td>
+            <td>{{ optimization.crop_name or 'N/A' }}</td>
+            <td>{{ "%.2f"|format(optimization.current_production_tonnes|default(0)|float) }}</td>
+            <td>{{ "%.2f"|format(optimization.optimized_production_tonnes|default(0)|float) }}</td>
+            <td class="text-success">
+              <strong>+{{ "%.1f"|format(optimization.improvement_percentage|default(0)|float) }}%</strong>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="text-center mt-3">
+        <a href="{{ url_for('optimization_history') }}" class="btn btn-outline-success">
+          <i class="fas fa-list"></i> View All Optimizations
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Empty State -->
+  {% if not recent_predictions and not recent_optimizations %}
+  <div class="empty-state">
+    <i class="fas fa-seedling fa-5x text-muted mb-3"></i>
+    <h3>No data yet</h3>
+    <p>Start by making your first prediction or optimization!</p>
+    <div class="mt-4">
+      <a href="{{ url_for('predict') }}" class="btn btn-primary me-2">
+        <i class="fas fa-chart-line"></i> Make Prediction
+      </a>
+      <a href="{{ url_for('optimize') }}" class="btn btn-success">
+        <i class="fas fa-cogs"></i> Optimize Yield
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.action-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 2rem;
+  height: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.action-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+.action-card-body {
+  text-align: center;
+}
+.dashboard-section {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+.dashboard-section h3 {
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.table-responsive {
+  overflow-x: auto;
+}
+@media (max-width: 768px) {
+  .action-card {
+    margin-bottom: 1rem;
+  }
+  .dashboard-section {
+    padding: 1rem;
+  }
+  .table {
+    font-size: 0.9rem;
+  }
+}
+</style>
+{% endblock %}

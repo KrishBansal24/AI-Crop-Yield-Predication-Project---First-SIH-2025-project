@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Login - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1><i class="fas fa-sign-in-alt"></i> Farmer Login</h1>
+    <p>Access your account to predict and optimize crop yields</p>
+  </div>
+
+  <div class="form-container">
+    <form method="POST" id="loginForm">
+      <!-- Hidden Location Fields -->
+      <input type="hidden" id="latitude" name="latitude">
+      <input type="hidden" id="longitude" name="longitude">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="username"><i class="fas fa-user-circle"></i> Username</label>
+          <input type="text" name="username" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="password"><i class="fas fa-lock"></i> Password</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary">New user? Register</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+let locationCaptured = false;
+
+// Function to get location
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            document.getElementById("latitude").value = position.coords.latitude;
+            document.getElementById("longitude").value = position.coords.longitude;
+            locationCaptured = true;
+            console.log("Location captured:", position.coords.latitude, position.coords.longitude);
+        }, function(error) {
+            console.warn("Error getting location:", error.message);
+            // Allow form submission even without location
+            locationCaptured = true;
+        });
+    } else {
+        console.warn("Geolocation not supported by this browser.");
+        locationCaptured = true;
+    }
+}
+
+// Try to get location on page load
+getLocation();
+
+// Prevent form submit if location not yet captured (with timeout)
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    if (!locationCaptured) {
+        e.preventDefault();
+        alert("Attempting to get location. Please try again in a moment.");
+        // Try getting location again
+        getLocation();
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

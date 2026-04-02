@@ -1,0 +1,126 @@
+<!--index.html-->
+{% extends "base.html" %}
+
+{% block title %}Home - CropYield AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+    <div class="row align-items-center">
+        <!-- Left side: Text -->
+        <div class="col-md-6 hero-content">
+        <h1 class="hero-title">🌱 AI-Powered <br> Crop Yield Prediction</h1>
+        <p class="hero-subtitle">Optimize your farming with intelligent predictions and smart recommendations</p>
+        <div class="hero-buttons mt-4">
+            {% if is_logged_in %}
+            <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-chart-line"></i> Start Prediction
+            </a>
+            <a href="{{ url_for('optimize') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-cogs"></i> Optimize Yield
+            </a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            {% endif %}
+        </div>
+        </div>
+
+        <!-- Right side: Floating Seedling -->
+        <div class="col-md-6 text-center">
+        <div class="floating-card">
+            <i class="fas fa-seedling"></i>
+        </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section my-5">
+        <h2 class="section-title text-center mb-4">📊 Platform Statistics</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="stat-card shadow-sm p-3 bg-white rounded">
+                    <i class="fas fa-users fa-2x text-success mb-2"></i>
+                    <h3>{{ stats.farmers }}</h3>
+                    <p>Registered Farmers</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card shadow-sm p-3 bg-white rounded">
+                    <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                    <h3>{{ stats.predictions }}</h3>
+                    <p>Predictions Made</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card shadow-sm p-3 bg-white rounded">
+                    <i class="fas fa-leaf fa-2x text-warning mb-2"></i>
+                    <h3>{{ stats.crops }}</h3>
+                    <p>Crop Types</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card shadow-sm p-3 bg-white rounded">
+                    <i class="fas fa-cogs fa-2x text-info mb-2"></i>
+                    <h3>{{ stats.optimizations }}</h3>
+                    <p>Optimizations</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section my-5">
+        <h2 class="section-title text-center mb-4">✨ Key Features</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card p-4 text-center shadow-sm rounded">
+                    <i class="fas fa-brain fa-2x mb-3 text-success"></i>
+                    <h5>AI Predictions</h5>
+                    <p>Advanced ML models for accurate yield predictions based on weather & soil data.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card p-4 text-center shadow-sm rounded">
+                    <i class="fas fa-chart-bar fa-2x mb-3 text-primary"></i>
+                    <h5>Data Analytics</h5>
+                    <p>Analyze historical data to detect patterns and improve farm decisions.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card p-4 text-center shadow-sm rounded">
+                    <i class="fas fa-mobile-alt fa-2x mb-3 text-warning"></i>
+                    <h5>Mobile Friendly</h5>
+                    <p>Access from any device - optimized for smartphones, tablets, and desktops.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card p-4 text-center shadow-sm rounded">
+                    <i class="fas fa-history fa-2x mb-3 text-info"></i>
+                    <h5>Track History</h5>
+                    <p>Keep track of all your predictions and optimizations for better planning.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if not is_logged_in %}
+    <!-- Call to Action -->
+    <section class="cta-section my-5 text-center">
+        <div class="p-5 bg-light rounded">
+            <h2>Ready to Optimize Your Crop Yields?</h2>
+            <p class="lead">Join thousands of farmers using AI to improve their harvest</p>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg mt-3">
+                <i class="fas fa-rocket"></i> Start Free Today
+            </a>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

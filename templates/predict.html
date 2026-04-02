@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Predict Yield - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container mt-4 main-content">
+
+  <div class="page-header mb-3">
+    <h1><i class="fas fa-chart-line"></i> Predict Crop Yield</h1>
+    <p>Enter your inputs to get AI-powered yield prediction</p>
+  </div>
+
+  <!-- Form -->
+  <div class="form-container">
+    <form method="POST" class="form-grid">
+
+      <!-- Crop -->
+      <div class="form-group">
+        <label for="crop" class="form-label">Crop</label>
+        <select id="crop" name="crop" class="form-control" required>
+          <option value="">-- Select Crop --</option>
+          {% for crop in crops %}
+          <option value="{{ crop }}">{{ crop }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Sowing Day -->
+      <div class="form-group">
+        <label class="form-label">Sowing Day (60-180)</label>
+        <input type="number" name="sowing_day" class="form-control" min="60" max="180" required>
+      </div>
+
+      <!-- Soil Type -->
+      <div class="form-group">
+        <label class="form-label">Soil Type</label>
+        <select name="soil_type" class="form-control" required>
+          <option value="sandy">Sandy</option>
+          <option value="loamy">Loamy</option>
+          <option value="clay">Clay</option>
+          <option value="silt">Silt</option>
+        </select>
+      </div>
+
+      <!-- Area -->
+      <div class="form-group">
+        <label class="form-label">Area (hectares)</label>
+        <input type="number" step="0.1" name="area" class="form-control" value="1.0" required>
+      </div>
+
+      <!-- Fertilizer Type -->
+      <div class="form-group">
+        <label class="form-label">Fertilizer Type</label>
+        <select name="fertilizer_type" class="form-control" required>
+          <option value="urea">Urea</option>
+          <option value="dap">DAP</option>
+          <option value="npk">NPK</option>
+          <option value="organic">Organic</option>
+        </select>
+      </div>
+
+      <!-- Fertilizer Qty -->
+      <div class="form-group">
+        <label class="form-label">Fertilizer Qty (50-200 kg/acre)</label>
+        <input type="number" name="fertilizer_qty" class="form-control" min="50" max="200" step="0.1" required>
+      </div>
+
+      <!-- Irrigation Method -->
+      <div class="form-group">
+        <label class="form-label">Irrigation Method</label>
+        <select name="irrigation_method" class="form-control" required>
+          <option value="drip">Drip</option>
+          <option value="sprinkler">Sprinkler</option>
+          <option value="flood">Flood</option>
+          <option value="manual">Manual</option>
+        </select>
+      </div>
+
+      <!-- Water Qty -->
+      <div class="form-group">
+        <label class="form-label">Water Qty (2000-8000 litres)</label>
+        <input type="number" name="water_qty" class="form-control" min="2000" max="8000" step="0.1" required>
+      </div>
+
+      <!-- Weather API inputs -->
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <h5>Weather & Soil (API)</h5>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Rainfall (mm)</label>
+            <input class="form-control" readonly value="{{ api_inputs.rainfall if api_inputs else 'N/A' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Temperature (°C)</label>
+            <input class="form-control" readonly value="{{ api_inputs.temperature if api_inputs else 'N/A' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Soil Index</label>
+            <input class="form-control" readonly value="{{ api_inputs.soil_index if api_inputs else 'N/A' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">NDVI</label>
+            <input class="form-control" readonly value="{{ api_inputs.ndvi if api_inputs else 'N/A' }}">
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fas fa-magic"></i> Predict Yield
+        </button>
+        <button type="reset" class="btn btn-secondary btn-lg">
+          <i class="fas fa-redo"></i> Reset
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results -->
+  {% if result %}
+  <div class="result-container animate-in show">
+    <h2 class="result-title"><i class="fas fa-chart-bar"></i> Prediction Results</h2>
+    <div class="result-grid">
+      <div class="result-card success">
+        <div class="result-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="result-content">
+          <h3>{{ "%.2f"|format(result.predicted_yield|float) }} kg/ha</h3>
+          <p>Predicted Yield</p>
+        </div>
+      </div>
+      <div class="result-card success">
+        <div class="result-icon"><i class="fas fa-tractor"></i></div>
+        <div class="result-content">
+          <h3>{{ "%.2f"|format(result.production_tonnes|float) }} tonnes</h3>
+          <p>Production</p>
+        </div>
+      </div>
+      <div class="result-card success">
+        <div class="result-icon"><i class="fas fa-star"></i></div>
+        <div class="result-content">
+          <h3>{{ result.score }}/100</h3>
+          <p>Score</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
